@@ -106,6 +106,15 @@ export default function HomePage() {
   const [arquivosPasta, setArquivosPasta] = useState<Arquivo[]>([])
   const [carregandoPasta, setCarregandoPasta] = useState(false)
 
+  // Navegação/menu novo
+  const [bibliotecaAberta, setBibliotecaAberta] = useState(true)
+  const [menuMobileAberto, setMenuMobileAberto] = useState(false)
+  const [mostrandoTodasCategorias, setMostrandoTodasCategorias] = useState(false)
+  const [buscaCategorias, setBuscaCategorias] = useState('')
+  const [visualizacaoCategorias, setVisualizacaoCategorias] = useState<'grade' | 'lista'>('grade')
+  const ITENS_POR_PAGINA = 50
+  const [qtdVisivel, setQtdVisivel] = useState(ITENS_POR_PAGINA)
+
   const [busca, setBusca] = useState('')
   const [filtroTipo, setFiltroTipo] = useState<FiltroTipo>('todos')
   const [resultadoBusca, setResultadoBusca] = useState<Arquivo[] | null>(null)
@@ -210,6 +219,9 @@ export default function HomePage() {
   function navegarPara(categoria: string, caminho: string) {
     setBusca('')
     setResultadoBusca(null)
+    setMostrandoTodasCategorias(false)
+    setMenuMobileAberto(false)
+    setQtdVisivel(ITENS_POR_PAGINA)
     setCategoriaAtiva(categoria)
     setCaminhoAtual(caminho)
     setCarregandoPasta(true)
@@ -233,6 +245,17 @@ export default function HomePage() {
     setArquivosPasta([])
     setBusca('')
     setResultadoBusca(null)
+    setMostrandoTodasCategorias(false)
+    setMenuMobileAberto(false)
+  }
+
+  function abrirTodasCategorias() {
+    setCategoriaAtiva('')
+    setCaminhoAtual('')
+    setBusca('')
+    setResultadoBusca(null)
+    setMostrandoTodasCategorias(true)
+    setMenuMobileAberto(false)
   }
 
   const segmentosCaminho = caminhoAtual ? caminhoAtual.split('/').filter(Boolean) : []
@@ -414,6 +437,10 @@ export default function HomePage() {
     router.push('/login')
   }
 
+  useEffect(() => {
+    setQtdVisivel(ITENS_POR_PAGINA)
+  }, [filtroTipo, resultadoBusca, arquivosPasta, arquivosRecentes])
+
   const nomeUsuario = user?.email ? user.email.split('@')[0] : ''
 
   const mostrandoBusca = resultadoBusca !== null
@@ -421,6 +448,12 @@ export default function HomePage() {
 
   const listaBase = mostrandoBusca ? resultadoBusca : dentroDeCategoria ? arquivosPasta : arquivosRecentes
   const listaArquivos = (listaBase || []).filter((a) => passaNoFiltro(a.extensao, filtroTipo))
+  const listaVisivel = listaArquivos.slice(0, qtdVisivel)
+  const temMaisParaCarregar = listaArquivos.length > qtdVisivel
+
+  const categoriasFiltradas = categorias.filter((c) =>
+    c.nome.toLowerCase().includes(buscaCategorias.trim().toLowerCase())
+  )
 
   useEffect(() => {
     carregarMiniaturas(listaArquivos)
@@ -489,82 +522,147 @@ export default function HomePage() {
     )
   }
 
-  return (
-    <div className="min-h-screen bg-bg flex">
-      <aside className="hidden lg:flex w-64 flex-col bg-sidebar text-white p-6">
-        <div className="flex items-center gap-3 mb-10">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center font-bold">
-            A
+  const conteudoMenu = (
+    <>
+      <div className="flex items-center gap-3 mb-8">
+        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center font-bold flex-shrink-0">
+          A
+        </div>
+        <div>
+          <div className="font-bold text-lg">
+            A4<span className="text-primary-2">CLUB</span>
           </div>
-          <div>
-            <div className="font-bold text-lg">
-              A4<span className="text-primary-2">CLUB</span>
-            </div>
-            <div className="text-[10px] text-white/50 font-semibold tracking-wider">
-              ARQUIVOS PREMIUM
-            </div>
+          <div className="text-[10px] text-white/50 font-semibold tracking-wider">
+            ARQUIVOS PREMIUM
           </div>
         </div>
+      </div>
 
-        <nav className="space-y-1 flex-1 overflow-y-auto">
-          <button
-            onClick={voltarInicio}
-            className={
-              'w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition ' +
-              (!categoriaAtiva && !mostrandoBusca
-                ? 'bg-primary text-white'
-                : 'text-white/70 hover:bg-white/10')
-            }
-          >
-            🏠 Início
-          </button>
-          <div className="pt-4 pb-2 px-4 text-[10px] font-bold tracking-wider text-white/40">
-            CATEGORIAS
+      <nav className="space-y-1 flex-1 overflow-y-auto">
+        <button
+          onClick={voltarInicio}
+          className={
+            'w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition ' +
+            (!categoriaAtiva && !mostrandoBusca && !mostrandoTodasCategorias
+              ? 'bg-primary text-white'
+              : 'text-white/70 hover:bg-white/10')
+          }
+        >
+          🏠 Início
+        </button>
+
+        <button
+          onClick={() => setBibliotecaAberta((v) => !v)}
+          className="w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition text-white/70 hover:bg-white/10 flex items-center justify-between"
+        >
+          <span>📚 Biblioteca</span>
+          <span className={'transition-transform text-xs ' + (bibliotecaAberta ? 'rotate-90' : '')}>
+            ▶
+          </span>
+        </button>
+        {bibliotecaAberta && (
+          <div className="pl-2 space-y-0.5">
+            {categorias.map((c) => (
+              <button
+                key={c.nome}
+                onClick={() => navegarPara(c.nome, '')}
+                className={
+                  'w-full text-left pl-4 pr-3 py-2 rounded-lg text-xs transition flex items-center justify-between ' +
+                  (categoriaAtiva === c.nome
+                    ? 'bg-primary text-white font-semibold'
+                    : 'text-white/60 hover:bg-white/10')
+                }
+              >
+                <span className="truncate">📂 {c.nome}</span>
+                <span className="opacity-70 flex-shrink-0 ml-2">{c.total}</span>
+              </button>
+            ))}
           </div>
-          {categorias.map((c) => (
-            <button
-              key={c.nome}
-              onClick={() => navegarPara(c.nome, '')}
-              className={
-                'w-full text-left px-4 py-2.5 rounded-lg text-sm transition flex items-center justify-between ' +
-                (categoriaAtiva === c.nome
-                  ? 'bg-primary text-white font-semibold'
-                  : 'text-white/70 hover:bg-white/10')
-              }
-            >
-              <span>📂 {c.nome}</span>
-              <span className="text-xs opacity-70">{c.total}</span>
-            </button>
-          ))}
-        </nav>
+        )}
 
-        <div className="space-y-2 pt-6 border-t border-white/10">
-          {!ehAdmin && (
-            <button
-              onClick={abrirPainelAssinatura}
-              className="w-full text-left px-4 py-2.5 rounded-lg text-sm text-white/70 hover:bg-white/10"
-            >
-              💳 Minha assinatura
-            </button>
-          )}
-          {ehAdmin && (
-            <button
-              onClick={() => router.push('/admin')}
-              className="w-full text-left px-4 py-2.5 rounded-lg text-sm text-white/70 hover:bg-white/10"
-            >
-              ⚙️ Painel Admin
-            </button>
-          )}
+        <button
+          onClick={abrirTodasCategorias}
+          className={
+            'w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition ' +
+            (mostrandoTodasCategorias ? 'bg-primary text-white' : 'text-white/70 hover:bg-white/10')
+          }
+        >
+          🗂️ Categorias
+        </button>
+      </nav>
+
+      <div className="space-y-2 pt-6 border-t border-white/10">
+        {!ehAdmin && (
           <button
-            onClick={sair}
+            onClick={abrirPainelAssinatura}
             className="w-full text-left px-4 py-2.5 rounded-lg text-sm text-white/70 hover:bg-white/10"
           >
-            🚪 Sair
+            💳 Minha assinatura
           </button>
-        </div>
-      </aside>
+        )}
+        {ehAdmin && (
+          <button
+            onClick={() => router.push('/admin')}
+            className="w-full text-left px-4 py-2.5 rounded-lg text-sm text-white/70 hover:bg-white/10"
+          >
+            ⚙️ Painel Admin
+          </button>
+        )}
+        <button
+          onClick={sair}
+          className="w-full text-left px-4 py-2.5 rounded-lg text-sm text-white/70 hover:bg-white/10"
+        >
+          🚪 Sair
+        </button>
+      </div>
+    </>
+  )
 
-      <main className="flex-1 p-6 sm:p-10 max-w-6xl mx-auto w-full">
+  return (
+    <div className="min-h-screen bg-bg flex">
+      {/* Sidebar fixa (desktop) */}
+      <aside className="hidden lg:flex w-64 flex-col bg-sidebar text-white p-6">{conteudoMenu}</aside>
+
+      {/* Barra superior mobile com botão de menu */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-sidebar text-white px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center font-bold text-sm">
+            A
+          </div>
+          <div className="font-bold text-sm">
+            A4<span className="text-primary-2">CLUB</span>
+          </div>
+        </div>
+        <button
+          onClick={() => setMenuMobileAberto(true)}
+          className="w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-lg"
+          aria-label="Abrir menu"
+        >
+          ☰
+        </button>
+      </div>
+
+      {/* Drawer mobile */}
+      {menuMobileAberto && (
+        <div className="lg:hidden fixed inset-0 z-40 flex" onClick={() => setMenuMobileAberto(false)}>
+          <div className="absolute inset-0 bg-black/60" />
+          <div
+            className="relative w-72 max-w-[85vw] bg-sidebar text-white p-6 flex flex-col h-full overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setMenuMobileAberto(false)}
+              className="self-end w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sm mb-2"
+              aria-label="Fechar menu"
+            >
+              ✕
+            </button>
+            {conteudoMenu}
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1 p-6 sm:p-10 pt-20 lg:pt-10 max-w-6xl mx-auto w-full">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 justify-between mb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold">
@@ -584,38 +682,42 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="flex items-center gap-3 bg-white border border-border rounded-xl px-5 py-4 mb-4 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 transition">
-          <span className="text-lg">🔍</span>
-          <input
-            type="text"
-            placeholder="Busque por nome do arquivo..."
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            className="flex-1 outline-none bg-transparent text-sm"
-          />
-          {busca && (
-            <button onClick={() => setBusca('')} className="text-muted text-sm font-semibold">
-              ✕
-            </button>
-          )}
-        </div>
+        {!mostrandoTodasCategorias && (
+          <div className="flex items-center gap-3 bg-white border border-border rounded-xl px-5 py-4 mb-4 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/10 transition">
+            <span className="text-lg">🔍</span>
+            <input
+              type="text"
+              placeholder="Busque por nome do arquivo..."
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              className="flex-1 outline-none bg-transparent text-sm"
+            />
+            {busca && (
+              <button onClick={() => setBusca('')} className="text-muted text-sm font-semibold">
+                ✕
+              </button>
+            )}
+          </div>
+        )}
 
-        <div className="flex items-center gap-2 flex-wrap mb-6">
-          {FILTROS.map((f) => (
-            <button
-              key={f.valor}
-              onClick={() => setFiltroTipo(f.valor)}
-              className={
-                'px-3 py-1.5 rounded-full text-xs font-semibold border transition ' +
-                (filtroTipo === f.valor
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-white border-border text-muted hover:border-primary/40')
-              }
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        {!mostrandoTodasCategorias && (
+          <div className="flex items-center gap-2 flex-wrap mb-6">
+            {FILTROS.map((f) => (
+              <button
+                key={f.valor}
+                onClick={() => setFiltroTipo(f.valor)}
+                className={
+                  'px-3 py-1.5 rounded-full text-xs font-semibold border transition ' +
+                  (filtroTipo === f.valor
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-white border-border text-muted hover:border-primary/40')
+                }
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {erro && (
           <div className="bg-pink/10 border border-pink text-pink px-4 py-3 rounded-lg text-sm mb-6">
@@ -623,7 +725,7 @@ export default function HomePage() {
           </div>
         )}
 
-        {!dentroDeCategoria && !mostrandoBusca && stats && (
+        {!dentroDeCategoria && !mostrandoBusca && !mostrandoTodasCategorias && stats && (
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
             <div className="bg-white border border-border rounded-2xl p-4 flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-lg flex-shrink-0">
@@ -676,6 +778,126 @@ export default function HomePage() {
           </div>
         )}
 
+        {!dentroDeCategoria && !mostrandoBusca && !mostrandoTodasCategorias && categorias.length > 0 && (
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-bold text-lg">Categorias</h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              {categorias.slice(0, 11).map((c) => (
+                <button
+                  key={c.nome}
+                  onClick={() => navegarPara(c.nome, '')}
+                  className="bg-white border border-border rounded-2xl p-5 flex items-center gap-4 hover:shadow-lg hover:border-primary/40 transition text-left"
+                >
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl flex-shrink-0">
+                    📁
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-sm truncate">{c.nome}</div>
+                    <div className="text-xs text-muted mt-0.5">{numeroFormatado(c.total)} arquivos</div>
+                  </div>
+                  <span className="text-primary text-sm font-semibold flex-shrink-0">›</span>
+                </button>
+              ))}
+              <button
+                onClick={abrirTodasCategorias}
+                className="bg-white border border-dashed border-primary/40 rounded-2xl p-5 flex items-center gap-4 hover:shadow-lg hover:border-primary transition text-left"
+              >
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl flex-shrink-0">
+                  🗂️
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold text-sm text-primary">Ver todas as categorias</div>
+                  <div className="text-xs text-muted mt-0.5">Explore todas as categorias</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {mostrandoTodasCategorias && (
+          <div>
+            <div className="flex items-center gap-2 text-sm mb-4 flex-wrap">
+              <button onClick={voltarInicio} className="text-muted hover:text-primary">
+                Início
+              </button>
+              <span className="text-muted">/</span>
+              <span className="font-bold text-primary">Categorias</span>
+            </div>
+            <h2 className="text-2xl font-bold mb-1">Todas as categorias</h2>
+            <p className="text-muted text-sm mb-4">Explore os arquivos organizados por categoria.</p>
+
+            <div className="flex items-center gap-3 bg-white border border-border rounded-xl px-5 py-4 mb-6">
+              <span className="text-lg">🔍</span>
+              <input
+                type="text"
+                placeholder="Buscar categoria..."
+                value={buscaCategorias}
+                onChange={(e) => setBuscaCategorias(e.target.value)}
+                className="flex-1 outline-none bg-transparent text-sm"
+              />
+              <div className="flex items-center gap-1 border-l border-border pl-3 flex-shrink-0">
+                <button
+                  onClick={() => setVisualizacaoCategorias('grade')}
+                  className={
+                    'w-8 h-8 rounded-lg flex items-center justify-center text-sm ' +
+                    (visualizacaoCategorias === 'grade' ? 'bg-primary text-white' : 'text-muted')
+                  }
+                  title="Ver em grade"
+                >
+                  ▦
+                </button>
+                <button
+                  onClick={() => setVisualizacaoCategorias('lista')}
+                  className={
+                    'w-8 h-8 rounded-lg flex items-center justify-center text-sm ' +
+                    (visualizacaoCategorias === 'lista' ? 'bg-primary text-white' : 'text-muted')
+                  }
+                  title="Ver em lista"
+                >
+                  ☰
+                </button>
+              </div>
+            </div>
+
+            {categoriasFiltradas.length === 0 ? (
+              <div className="bg-white border border-border rounded-2xl p-10 text-center">
+                <div className="text-4xl mb-3">🔍</div>
+                <div className="font-bold mb-1">Nenhuma categoria encontrada</div>
+                <p className="text-sm text-muted">Tente buscar por outro nome.</p>
+              </div>
+            ) : (
+              <div
+                className={
+                  visualizacaoCategorias === 'grade'
+                    ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4'
+                    : 'space-y-2'
+                }
+              >
+                {categoriasFiltradas.map((c) => (
+                  <button
+                    key={c.nome}
+                    onClick={() => navegarPara(c.nome, '')}
+                    className="bg-white border border-border rounded-2xl p-5 flex items-center gap-4 hover:shadow-lg hover:border-primary/40 transition text-left"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-2xl flex-shrink-0">
+                      📁
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold text-sm truncate">{c.nome}</div>
+                      <div className="text-xs text-muted mt-0.5">{numeroFormatado(c.total)} arquivos</div>
+                    </div>
+                    <span className="text-primary text-sm font-semibold flex-shrink-0">Abrir ›</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!mostrandoTodasCategorias && (
+          <>
         {dentroDeCategoria && (
           <div className="flex items-center justify-between gap-2 mb-4 flex-wrap">
             <div className="flex items-center gap-2 text-sm flex-wrap">
@@ -714,20 +936,6 @@ export default function HomePage() {
                 {excluindo === 'pasta' ? 'Excluindo...' : '🗑 Excluir esta pasta'}
               </button>
             )}
-          </div>
-        )}
-
-        {!categoriaAtiva && !mostrandoBusca && categorias.length > 0 && (
-          <div className="flex lg:hidden gap-2 flex-wrap mb-6">
-            {categorias.map((c) => (
-              <button
-                key={c.nome}
-                onClick={() => navegarPara(c.nome, '')}
-                className="px-3 py-1.5 rounded-full text-xs font-semibold border bg-white border-border text-muted"
-              >
-                {c.nome} · {c.total}
-              </button>
-            ))}
           </div>
         )}
 
@@ -782,9 +990,9 @@ export default function HomePage() {
                 : 'Os arquivos aparecerão aqui após a importação.'}
             </p>
           </div>
-        ) : listaArquivos.length > 0 ? (
+        ) : listaVisivel.length > 0 ? (
           <div className="space-y-2">
-            {listaArquivos.map((a) => (
+            {listaVisivel.map((a) => (
               <div
                 key={a.id}
                 className="bg-white border border-border rounded-xl px-4 py-3 flex items-center gap-3 hover:border-primary/40 hover:shadow-sm transition"
@@ -826,6 +1034,11 @@ export default function HomePage() {
                         {a.categoria}
                       </span>
                     )}
+                    {a.importadoEm && (
+                      <span className="text-muted">
+                        · Adicionado em {new Date(a.importadoEm).toLocaleDateString('pt-BR')}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -862,6 +1075,19 @@ export default function HomePage() {
             ))}
           </div>
         ) : null}
+
+        {temMaisParaCarregar && (
+          <div className="flex justify-center mt-6">
+            <button
+              onClick={() => setQtdVisivel((v) => v + ITENS_POR_PAGINA)}
+              className="px-6 py-2.5 rounded-lg border border-primary text-primary text-sm font-bold hover:bg-primary/5 transition"
+            >
+              Carregar mais ({listaArquivos.length - listaVisivel.length} restantes)
+            </button>
+          </div>
+        )}
+          </>
+        )}
       </main>
 
       {/* Painel Minha assinatura */}
