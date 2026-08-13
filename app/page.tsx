@@ -555,7 +555,7 @@ export default function HomePage() {
           onClick={() => setBibliotecaAberta((v) => !v)}
           className="w-full text-left px-4 py-3 rounded-lg font-semibold text-sm transition text-white/70 hover:bg-white/10 flex items-center justify-between"
         >
-          <span>📚 Biblioteca</span>
+          <span>📚 Papelaria Personalizada</span>
           <span className={'transition-transform text-xs ' + (bibliotecaAberta ? 'rotate-90' : '')}>
             ▶
           </span>
