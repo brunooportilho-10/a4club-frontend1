@@ -37,7 +37,7 @@ export function ProductCard({
       className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:translate-y-[-3px] transition-all cursor-pointer"
     >
       {/* Thumb */}
-      <div className="relative h-40 bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center">
+      <div className="relative h-40 bg-gradient-to-br from-stone-50 to-orange-50 flex items-center justify-center">
         <div className="text-5xl">{icon}</div>
         {isNew && (
           <div className="absolute top-3 left-3 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">
@@ -94,7 +94,7 @@ export interface DownloadItemProps {
 export function DownloadItem({ name, size, date, icon }: DownloadItemProps) {
   return (
     <div className="bg-white rounded-xl p-4 flex items-center gap-4 shadow-sm">
-      <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center text-2xl flex-shrink-0">
+      <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-stone-50 to-orange-50 flex items-center justify-center text-2xl flex-shrink-0">
         {icon}
       </div>
       <div className="flex-1 min-w-0">

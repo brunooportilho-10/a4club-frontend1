@@ -508,7 +508,7 @@ export default function HomePage() {
           </div>
           <h1 className="text-xl font-bold mb-2">Acesso ainda não liberado</h1>
           <p className="text-sm text-muted mb-6">
-            Sua conta foi criada, mas o acesso ao A4 CLUB ainda não foi ativado.
+            Sua conta foi criada, mas o acesso ao A4 Club ainda não foi ativado.
             Entre em contato com o administrador para liberar sua assinatura.
           </p>
           <button
@@ -525,15 +525,13 @@ export default function HomePage() {
   const conteudoMenu = (
     <>
       <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center font-bold flex-shrink-0">
-          A
-        </div>
+        <img src="/marca/a4club-clara.png" alt="A4 Club" className="w-10 h-10 object-contain flex-shrink-0" />
         <div>
           <div className="font-bold text-lg">
-            A4<span className="text-primary-2">CLUB</span>
+            A4 <span className="text-primary-2">Club</span>
           </div>
-          <div className="text-[10px] text-white/50 font-semibold tracking-wider">
-            ARQUIVOS PREMIUM
+          <div className="text-[10px] text-white/50 font-semibold">
+            Arquivos premium
           </div>
         </div>
       </div>
@@ -626,11 +624,9 @@ export default function HomePage() {
       {/* Barra superior mobile com botão de menu */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-30 bg-sidebar text-white px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center font-bold text-sm">
-            A
-          </div>
+          <img src="/marca/a4club-clara.png" alt="A4 Club" className="w-8 h-8 object-contain flex-shrink-0" />
           <div className="font-bold text-sm">
-            A4<span className="text-primary-2">CLUB</span>
+            A4 <span className="text-primary-2">Club</span>
           </div>
         </div>
         <button

@@ -47,11 +47,11 @@ a {
 }
 
 .grad-btn {
-  background: linear-gradient(180deg, #8E5CFF, #7C4DFF);
+  background: linear-gradient(180deg, #F97316, #EA580C);
 }
 
 .grad-primary {
-  background: linear-gradient(90deg, #8B5CF6 0%, #B95CF0 60%, #D66BE0 100%);
+  background: linear-gradient(90deg, #EA580C 0%, #F97316 60%, #FB923C 100%);
 }
 
 .toast {

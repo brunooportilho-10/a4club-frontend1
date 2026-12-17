@@ -83,12 +83,10 @@ export default function LoginPage() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-sidebar via-sidebar-2 to-primary text-white flex-col justify-between p-12">
         <div>
           <div className="flex items-center gap-3 mb-16">
-            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center font-bold text-lg">
-              A
-            </div>
+            <img src="/marca/a4club-clara.png" alt="A4 Club" className="w-12 h-12 object-contain flex-shrink-0" />
             <div>
-              <div className="font-bold text-2xl">A4<span className="text-primary-2">CLUB</span></div>
-              <div className="text-xs text-white/60 font-semibold tracking-wider">ARQUIVOS PREMIUM</div>
+              <div className="font-bold text-2xl">A4 <span className="text-primary-2">Club</span></div>
+              <div className="text-xs text-white/60 font-semibold">Arquivos premium</div>
             </div>
           </div>
 
@@ -178,7 +176,7 @@ export default function LoginPage() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-green"></span>
               </span>
               <span>
-                <strong>{onlineAgora}</strong> {onlineAgora === 1 ? 'pessoa usando' : 'pessoas usando'} o A4 CLUB agora
+                <strong>{onlineAgora}</strong> {onlineAgora === 1 ? 'pessoa usando' : 'pessoas usando'} o A4 Club agora
               </span>
             </div>
           )}
@@ -324,6 +322,11 @@ export default function LoginPage() {
           <span className="flex items-center gap-2">
             <span>⭐</span> Conteúdo exclusivo
           </span>
+        </div>
+
+        <div className="mt-8 flex flex-col items-center gap-2 text-[11px] text-muted">
+          <span>Desenvolvido por</span>
+          <img src="/marca/bpvertice-baseops-claro.png" alt="BP Vértice | BaseOps" className="h-8 w-auto object-contain" />
         </div>
       </div>
     </div>

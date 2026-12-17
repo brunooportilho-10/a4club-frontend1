@@ -211,7 +211,7 @@ export default function AdminImportacaoPage() {
             Painel <span className="text-primary">Admin</span>
           </h1>
           <p className="text-muted text-sm mt-1">
-            Importação de arquivos do Google Drive para o A4 CLUB
+            Importação de arquivos do Google Drive para o A4 Club
           </p>
         </div>
         <button

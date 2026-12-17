@@ -23,12 +23,10 @@ export default function Sidebar() {
     <aside className="w-64 bg-sidebar text-white/75 h-screen sticky top-0 overflow-y-auto flex flex-col p-6">
       {/* Logo */}
       <Link href="/" className="flex items-center gap-3 mb-8 pb-6 border-b border-sidebar-2">
-        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center text-white font-bold text-lg">
-          A
-        </div>
+        <img src="/marca/a4club-clara.png" alt="A4 Club" className="w-10 h-10 object-contain flex-shrink-0" />
         <div>
-          <div className="font-bold text-base text-white">A4<span className="text-primary">CLUB</span></div>
-          <div className="text-xs text-white/50 font-semibold tracking-wider">PREMIUM</div>
+          <div className="font-bold text-base text-white">A4 <span className="text-primary">Club</span></div>
+          <div className="text-xs text-white/50 font-semibold">Premium</div>
         </div>
       </Link>
 

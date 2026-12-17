@@ -199,7 +199,7 @@ export default function AdminClientesPage() {
           👥 <span className="text-primary">Clientes</span>
         </h1>
         <p className="text-muted text-sm mt-1">
-          Gerencie o acesso e o plano de cada assinante do A4 CLUB
+          Gerencie o acesso e o plano de cada assinante do A4 Club
         </p>
       </div>
 

@@ -70,7 +70,7 @@ export default function CadastroPage() {
           <h1 className="text-xl font-bold mb-2">Conta criada com sucesso!</h1>
           <p className="text-sm text-muted mb-6">
             Você já tem 1 dia grátis para explorar o catálogo. Depois disso, entre em
-            contato com o administrador do A4 CLUB para continuar com acesso completo.
+            contato com o administrador do A4 Club para continuar com acesso completo.
           </p>
           <button
             onClick={() => router.push('/')}
@@ -89,12 +89,10 @@ export default function CadastroPage() {
       <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-sidebar via-sidebar-2 to-primary text-white flex-col justify-between p-12">
         <div>
           <div className="flex items-center gap-3 mb-16">
-            <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-primary-2 flex items-center justify-center font-bold text-lg">
-              A
-            </div>
+            <img src="/marca/a4club-clara.png" alt="A4 Club" className="w-12 h-12 object-contain flex-shrink-0" />
             <div>
-              <div className="font-bold text-2xl">A4<span className="text-primary-2">CLUB</span></div>
-              <div className="text-xs text-white/60 font-semibold tracking-wider">ARQUIVOS PREMIUM</div>
+              <div className="font-bold text-2xl">A4 <span className="text-primary-2">Club</span></div>
+              <div className="text-xs text-white/60 font-semibold">Arquivos premium</div>
             </div>
           </div>
 
@@ -143,7 +141,7 @@ export default function CadastroPage() {
           <h2 className="text-4xl font-bold mb-2">
             Criar <span className="text-primary">conta</span>
           </h2>
-          <p className="text-muted mb-8">Cadastre-se e ganhe 1 dia grátis no A4 CLUB</p>
+          <p className="text-muted mb-8">Cadastre-se e ganhe 1 dia grátis no A4 Club</p>
 
           <form onSubmit={handleCadastro} className="space-y-5">
             <div>
